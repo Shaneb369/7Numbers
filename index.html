@@ -1,0 +1,2691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-SBTNG1KGGP"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-SBTNG1KGGP');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7Numbers</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/png" href="favicon-32x32.png" sizes="32x32">
+    <link rel="icon" type="image/png" href="favicon-16x16.png" sizes="16x16">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+    
+    <script src="QuestionContent.js"></script>
+    <script src="logo-code.js"></script>
+    <link rel="stylesheet" href="styles-modified.css">
+</head>
+<body>
+    <header>
+        <h1></h1>
+    </header>
+    
+    <main>
+        <div class="seven-logo" aria-label="Logo of 7Numbers" >7Numbers</div>
+    </main>
+
+    <script>
+
+       // ============================================================================
+// FIXED THEME TOGGLE FUNCTIONALITY - Addresses CSS conflicts and initialization
+// ============================================================================
+
+/**
+ * Global variables for theme management
+ */
+let currentTheme = 'light';
+let themeToggleElement = null;
+
+/**
+ * Get the stored theme preference or detect system preference
+ * @returns {string} 'light' or 'dark'
+ */
+function getStoredTheme() {
+    const stored = localStorage.getItem('theme-preference');
+    
+    if (stored) {
+        return stored;
+    }
+    
+    // If no stored preference, check system preference
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        return 'dark';
+    }
+    
+    return 'light';
+}
+
+/**
+ * Apply the specified theme to the document
+ * @param {string} theme - 'light' or 'dark'
+ */
+function applyTheme(theme) {
+    const body = document.body;
+    const html = document.documentElement;
+    
+    // Remove existing theme classes
+    body.classList.remove('dark-theme', 'light-theme');
+    html.classList.remove('dark-theme', 'light-theme');
+    
+    if (theme === 'dark') {
+        body.classList.add('dark-theme');
+        html.classList.add('dark-theme');
+        // Also set a CSS custom property for additional control
+        html.style.setProperty('--theme-mode', 'dark');
+    } else {
+        body.classList.add('light-theme');
+        html.classList.add('light-theme');
+        html.style.setProperty('--theme-mode', 'light');
+    }
+    
+    currentTheme = theme;
+    localStorage.setItem('theme-preference', theme);
+    
+    // Update toggle appearance if it exists
+    if (themeToggleElement) {
+        updateToggleAppearance();
+    }
+    
+    console.log('Theme applied:', theme);
+}
+
+/**
+ * Toggle between light and dark themes
+ */
+function toggleTheme() {
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    applyTheme(newTheme);
+    
+    // Add subtle animation feedback
+    if (themeToggleElement) {
+        themeToggleElement.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+            themeToggleElement.style.transform = '';
+        }, 150);
+    }
+    
+    console.log('Theme toggled to:', newTheme);
+}
+
+/**
+ * Update the toggle switch appearance based on current theme
+ */
+function updateToggleAppearance() {
+    if (!themeToggleElement) return;
+    
+    const isActive = currentTheme === 'dark';
+    
+    if (isActive) {
+        themeToggleElement.classList.add('active');
+        themeToggleElement.setAttribute('aria-label', 'Switch to light mode');
+        themeToggleElement.setAttribute('title', 'Switch to light mode');
+    } else {
+        themeToggleElement.classList.remove('active');
+        themeToggleElement.setAttribute('aria-label', 'Switch to dark mode');
+        themeToggleElement.setAttribute('title', 'Switch to dark mode');
+    }
+}
+
+/**
+ * Create and inject the theme toggle element into the DOM
+ */
+function createThemeToggle() {
+    // Check if toggle already exists
+    if (document.getElementById('themeToggle')) {
+        console.log('Theme toggle already exists');
+        return;
+    }
+    
+    // Create the main container
+    const toggleContainer = document.createElement('div');
+    toggleContainer.id = 'themeToggle';
+    toggleContainer.className = 'theme-toggle-container';
+    toggleContainer.setAttribute('role', 'button');
+    toggleContainer.setAttribute('tabindex', '0');
+    toggleContainer.setAttribute('aria-label', 'Toggle dark mode');
+    
+    // Create sun icon
+    const sunIcon = document.createElement('span');
+    sunIcon.className = 'theme-toggle-icon';
+    sunIcon.textContent = '☀️';
+    
+    // Create the switch element
+    const switchElement = document.createElement('div');
+    switchElement.className = 'theme-toggle-switch';
+    
+    // Create moon icon
+    const moonIcon = document.createElement('span');
+    moonIcon.className = 'theme-toggle-icon';
+    moonIcon.textContent = '🌙';
+    
+    // Assemble the toggle
+    toggleContainer.appendChild(sunIcon);
+    toggleContainer.appendChild(switchElement);
+    toggleContainer.appendChild(moonIcon);
+    
+    // Add event listeners
+    toggleContainer.addEventListener('click', toggleTheme);
+    toggleContainer.addEventListener('keydown', handleKeyDown);
+    
+    // Insert into DOM - try multiple insertion points for better compatibility
+    const header = document.querySelector('header');
+    const main = document.querySelector('main');
+    const body = document.body;
+    
+    if (header) {
+        header.appendChild(toggleContainer);
+    } else if (main) {
+        main.parentNode.insertBefore(toggleContainer, main);
+    } else {
+        body.insertBefore(toggleContainer, body.firstChild);
+    }
+    
+    // Store reference
+    themeToggleElement = toggleContainer;
+    
+    console.log('Theme toggle created and added to DOM');
+    
+    // Force initial appearance update
+    setTimeout(() => {
+        updateToggleAppearance();
+    }, 100);
+}
+
+/**
+ * Handle keyboard navigation for the toggle
+ * @param {KeyboardEvent} event 
+ */
+function handleKeyDown(event) {
+    if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        toggleTheme();
+    }
+}
+
+/**
+ * Listen for system theme changes and update if user hasn't set a preference
+ */
+function setupSystemThemeListener() {
+    if (window.matchMedia) {
+        const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        mediaQuery.addEventListener('change', (e) => {
+            // Only auto-update if user hasn't explicitly set a preference
+            if (!localStorage.getItem('theme-preference')) {
+                const newTheme = e.matches ? 'dark' : 'light';
+                applyTheme(newTheme);
+            }
+        });
+    }
+}
+
+/**
+ * Initialize the complete theme system
+ */
+function initializeThemeSystem() {
+    console.log('Initializing theme system...');
+    
+    // Get initial theme
+    currentTheme = getStoredTheme();
+    console.log('Initial theme:', currentTheme);
+    
+    // Apply theme immediately
+    applyTheme(currentTheme);
+    
+    // Create the toggle UI
+    createThemeToggle();
+    
+    // Update toggle appearance
+    updateToggleAppearance();
+    
+    // Set up system theme change listener
+    setupSystemThemeListener();
+    
+    console.log('Theme system initialized successfully');
+}
+
+/**
+ * Force theme system initialization (for debugging)
+ */
+function forceThemeInit() {
+    console.log('Force initializing theme system...');
+    
+    // Remove existing toggle if any
+    const existing = document.getElementById('themeToggle');
+    if (existing) {
+        existing.remove();
+        themeToggleElement = null;
+    }
+    
+    // Re-initialize
+    initializeThemeSystem();
+}
+
+/**
+ * Remove the theme toggle (useful for cleanup or dynamic removal)
+ */
+function removeThemeToggle() {
+    if (themeToggleElement && themeToggleElement.parentNode) {
+        themeToggleElement.parentNode.removeChild(themeToggleElement);
+        themeToggleElement = null;
+        console.log('Theme toggle removed from DOM');
+    }
+}
+
+/**
+ * Check if dark theme is currently active
+ * @returns {boolean}
+ */
+function isDarkTheme() {
+    return currentTheme === 'dark';
+}
+
+/**
+ * Force set theme without toggle (programmatic control)
+ * @param {string} theme - 'light' or 'dark'
+ */
+function setTheme(theme) {
+    if (theme === 'light' || theme === 'dark') {
+        applyTheme(theme);
+    } else {
+        console.warn('Invalid theme specified. Use "light" or "dark".');
+    }
+}
+
+// ============================================================================
+// ENHANCED INITIALIZATION WITH MULTIPLE TRIGGERS
+// ============================================================================
+
+// Initialize immediately if DOM is already ready
+if (document.readyState === 'loading') {
+    // DOM is still loading
+    document.addEventListener('DOMContentLoaded', initializeThemeSystem);
+} else {
+    // DOM is already loaded
+    setTimeout(initializeThemeSystem, 100);
+}
+
+// Also try to initialize when window loads (backup)
+window.addEventListener('load', () => {
+    if (!themeToggleElement) {
+        console.log('Backup theme initialization triggered');
+        initializeThemeSystem();
+    }
+});
+
+// Make functions available globally for debugging
+window.themeDebug = {
+    forceInit: forceThemeInit,
+    toggle: toggleTheme,
+    setTheme: setTheme,
+    isDark: isDarkTheme,
+    getCurrentTheme: () => currentTheme
+};
+
+
+        // ============================================================================
+        // GAME STATE VARIABLES
+        // ============================================================================
+        
+        let numberGuesses = 3;                    // Player's remaining guesses
+        let revealButtonTimeout = null;          // Timeout for reveal button reset
+        let highlightedIncorrectBox = null;      // Currently highlighted incorrect answer
+        let highlightedQuestionIndex = -1;      // Index of highlighted question
+        let highlightedCorrectBox = null;        // Currently highlighted correct answer
+        let targetBoxCyclingState = {};          // Maps target box index to current draggable box index
+        let selectedDraggableIndex = null;       // Track which draggable box is selected
+        let flaggedIncorrectPlacements = new Map(); // Maps position index to Set of FLAGGED incorrect numbers
+
+        // ============================================================================
+        // ANIMATION CONTROL VARIABLES
+        // ============================================================================
+        let shouldShowRulesModal = false;        // Track if rules modal should be shown
+        let animationStarted = false;            // Prevent multiple animation calls
+
+        // ============================================================================
+        // QUIZ DATA INITIALIZATION - UPDATED WITH NEW DAY DETECTION
+        // ============================================================================
+        
+        // Calculate which quiz day it is based on start date
+        const startDate = new Date('2025-08-31T00:00:00Z');
+        const currentDate = new Date();
+        const timeDifference = currentDate - startDate;
+        const daysElapsed = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
+        let quizDay = daysElapsed;
+
+        // For development, force to day 0
+        //quizDay = 12;
+        
+        // Get stored quiz day to check if it's a new day
+        const storedQuizDay = parseInt(localStorage.getItem('storedQuizDay'), 10);
+
+        // Check if it's a new quiz day
+        const isNewDay = isNaN(storedQuizDay) || storedQuizDay !== quizDay;
+
+         // Store the current quiz day immediately (don't wait for game actions)
+         if (isNaN(storedQuizDay)) {
+            localStorage.setItem('storedQuizDay', quizDay);
+        }
+        
+        // Get today's quiz data
+        const todaysQuizData = CreateQuestions(quizDay);
+        const todaysQuiz = todaysQuizData.questions;
+        const todaysTheme = todaysQuizData.theme;
+        const todaysMissingNumsPlaces = todaysQuiz.map((question) => question.missingNumPlace);
+        const todaysCorrectAnswers = todaysQuiz.map((question) => question.correctAnswer);
+
+        // Initialize arrays for game data
+        let sequentialCardNums = [];      // Correct answers in order
+        let todaysCardNums = [];          // Shuffled numbers for dragging
+        let displayedNums = [];           // Numbers with blanks for display
+
+        // Extract the missing digits from correct answers
+        for (let i = 0; i < todaysQuiz.length; i++) {
+            const todaysNumbersAsString = todaysCorrectAnswers[i].toString();
+            sequentialCardNums[i] = todaysNumbersAsString.charAt(todaysMissingNumsPlaces[i]);
+        }
+
+        // Create display numbers with underscores for missing digits
+        for (let i = 0; i < todaysCorrectAnswers.length; i++) {
+            let displayedNum = todaysCorrectAnswers[i].toString();
+            displayedNum = displayedNum.substring(0, todaysMissingNumsPlaces[i]) + "_" + 
+                          displayedNum.substring(todaysMissingNumsPlaces[i] + 1);
+            displayedNums.push(displayedNum);
+        }
+
+        // Shuffle array utility function
+        function scrambleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Create shuffled array of draggable numbers
+        todaysCardNums = [...sequentialCardNums];
+        todaysCardNums = scrambleArray(todaysCardNums);
+
+        // Get questions for display
+        const todaysQuestions = todaysQuiz.map((question) => question.question);
+
+        // ============================================================================
+        // ENHANCED GAME STATISTICS WITH STREAK TRACKING
+        // ============================================================================
+
+        /**
+         * Gets the player's game statistics from localStorage with streak tracking
+         * @returns {Object} Enhanced statistics object with streak tracking
+         */
+        function getGameStats() {
+            const statsStr = localStorage.getItem('gameStats');
+            if (!statsStr) {
+                return {
+                    totalGames: 0,
+                    gamesWon: 0,
+                    gamesLost: 0,
+                    gamesRevealed: 0,
+                    currentStreak: 0,
+                    bestStreak: 0,
+                    lastGameDate: null
+                };
+            }
+            return JSON.parse(statsStr);
+        }
+
+        /**
+         * Updates game statistics with enhanced streak tracking and saves to localStorage
+         * @param {string} outcome - 'won', 'lost', or 'revealed'
+         */
+        function updateGameStats(outcome) {
+            const stats = getGameStats();
+            const today = new Date().toDateString();
+            
+            stats.totalGames++;
+            
+            // Check if this is a new day (reset streak if missed a day)
+            if (stats.lastGameDate && stats.lastGameDate !== today) {
+                const lastDate = new Date(stats.lastGameDate);
+                const currentDate = new Date(today);
+                const daysDiff = Math.floor((currentDate - lastDate) / (1000 * 60 * 60 * 24));
+                
+                // If more than 1 day has passed, reset current streak
+                if (daysDiff > 1) {
+                    stats.currentStreak = 0;
+                }
+            }
+            
+            switch(outcome) {
+                case 'won':
+                    stats.gamesWon++;
+                    stats.currentStreak++;
+                    if (stats.currentStreak > stats.bestStreak) {
+                        stats.bestStreak = stats.currentStreak;
+                    }
+                    break;
+                case 'lost':
+                    stats.gamesLost++;
+                    stats.currentStreak = 0;
+                    break;
+                case 'revealed':
+                    stats.gamesRevealed++;
+                    stats.currentStreak = 0;
+                    break;
+            }
+            
+            stats.lastGameDate = today;
+            localStorage.setItem('gameStats', JSON.stringify(stats));
+            updateStreakDisplay();
+            return stats;
+        }
+
+        /**
+         * Updates the streak display in real-time
+         */
+        function updateStreakDisplay() {
+            const stats = getGameStats();
+            let streakDisplay = document.getElementById('streakDisplay');
+            
+            // Create streak display if it doesn't exist
+            if (!streakDisplay) {
+                streakDisplay = document.createElement('div');
+                streakDisplay.id = 'streakDisplay';
+                streakDisplay.className = 'streak-display';
+                streakDisplay.style.display = 'none';
+                streakDisplay.innerHTML = '🔥 Current Streak: <span id="streakCount">0</span>';
+                
+                // Insert after theme container
+                const themeContainer = document.querySelector('.theme-container');
+                if (themeContainer) {
+                    themeContainer.parentNode.insertBefore(streakDisplay, themeContainer.nextSibling);
+                }
+            }
+            
+            const streakCount = document.getElementById('streakCount');
+            
+            if (stats.currentStreak > 0) {
+                streakDisplay.style.display = 'inline-block';
+                if (streakCount) {
+                    streakCount.textContent = stats.currentStreak;
+                }
+                
+                // Add special styling for high streaks
+                if (stats.currentStreak >= 5) {
+                    streakDisplay.classList.add('high-streak');
+                } else {
+                    streakDisplay.classList.remove('high-streak');
+                }
+            } else {
+                streakDisplay.style.display = 'none';
+            }
+        }
+
+        /**
+         * Formats statistics message for display with enhanced streak info
+         * @param {Object} stats - Statistics object
+         * @returns {string} Formatted statistics message
+         */
+        function formatStatsMessage(stats) {
+            if (stats.totalGames === 0) {
+                return "Welcome to your first game!";
+            }
+            
+            const winPercentage = stats.totalGames > 0 ? Math.round((stats.gamesWon / stats.totalGames) * 100) : 0;
+            const gamesText = stats.totalGames === 1 ? 'game' : 'games';
+            let message = `Your stats: Won ${stats.gamesWon}/${stats.totalGames} ${gamesText} (${winPercentage}% win rate)`;
+            
+            if (stats.bestStreak > 0) {
+                message += ` | Best streak: ${stats.bestStreak}`;
+            }
+            
+            if (stats.currentStreak > 0) {
+                message += ` | Current streak: ${stats.currentStreak} 🔥`;
+            }
+            
+            return message;
+        }
+
+        // ============================================================================
+        // ENHANCED CONFETTI ANIMATION
+        // ============================================================================
+
+        /**
+         * Enhanced confetti animation with smooth, elegant effects
+         */
+        function createConfetti() {
+            const confettiContainer = document.createElement('div');
+            confettiContainer.className = 'confetti-container';
+            document.body.appendChild(confettiContainer);
+
+            // Simplified, elegant confetti configuration
+            const shapes = ['circle', 'square'];  // Reduced from 5 to 2 shapes
+            const sizes = ['small', 'medium', 'large'];  // Removed 'xl' for consistency
+            const colors = ['1', '2', '3', '4', '5', 'gold'];  // Reduced color palette
+            const animations = ['fall-1', 'fall-2', 'fall-3'];  // Only smooth falling animations
+            
+            // Reduced particle count for smoother performance
+            const isMobile = window.innerWidth <= 768;
+            const isSmallMobile = window.innerWidth <= 480;
+            const confettiCount = isSmallMobile ? 15 : isMobile ? 25 : 40;  // Much fewer particles
+
+            // Create confetti pieces with more consistent timing
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement('div');
+                
+                // More predictable properties for smoother effect
+                const shape = shapes[i % shapes.length];  // Cycle through shapes
+                const size = sizes[Math.floor(Math.random() * sizes.length)];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const animation = animations[i % animations.length];  // Cycle through animations
+                
+                confetti.className = `confetti confetti-${shape} confetti-${size} confetti-color-${color} confetti-${animation}`;
+                
+                // More organized positioning and timing
+                const startX = (i * (100 / confettiCount)) + (Math.random() * 20 - 10);  // More evenly distributed
+                const delay = (i * 0.1) + (Math.random() * 0.5);  // Staggered but consistent
+                const duration = 4 + (Math.random() * 1);  // Longer, more consistent duration
+                
+                confetti.style.left = `${Math.max(0, Math.min(100, startX))}%`;
+                confetti.style.animationDelay = `${delay}s`;
+                confetti.style.animationDuration = `${duration}s`;
+                
+                confettiContainer.appendChild(confetti);
+            }
+
+            // Clean up after animation with longer duration for smoother experience
+            setTimeout(() => {
+                confettiContainer.remove();
+            }, 6000);
+        }
+
+        // ============================================================================
+        // GAME COMPLETION HELPER FUNCTIONS - NEW
+        // ============================================================================
+
+        /**
+         * Checks if the game is currently in a completed state
+         * @returns {boolean} True if game is complete
+         */
+        function isGameComplete() {
+            const gameCompleted = localStorage.getItem('gameCompleted') === 'true';
+            const gameCompletedDay = parseInt(localStorage.getItem('gameCompletedDay'), 10);
+            const submitButton = document.getElementById('submitButton');
+            
+            return (gameCompleted && gameCompletedDay === quizDay) || 
+                   (submitButton && submitButton.disabled) || 
+                   numberGuesses === 0;
+        }
+
+        /**
+         * Shows all correct answers in the target boxes
+         */
+        function showCorrectAnswers() {
+            const dropTargets = document.querySelectorAll('.drop-target');
+            dropTargets.forEach((box, index) => {
+                if (index < sequentialCardNums.length) {
+                    // Remove any existing final result classes
+                    box.classList.remove('final-correct', 'final-incorrect');
+                    
+                    // Show correct answer and add revealed styling
+                    box.innerHTML = sequentialCardNums[index];
+                    box.classList.add('revealed-answer');
+                }
+            });
+        }
+
+        // ============================================================================
+        // FLAGGED INCORRECT PLACEMENT VALIDATION FUNCTIONS
+        // ============================================================================
+
+        /**
+         * Records a FLAGGED incorrect placement (only when highlighted in feedback)
+         * @param {number} positionIndex - The index of the target box position
+         * @param {string} flaggedNumber - The number that was flagged as incorrect in feedback
+         */
+        function recordFlaggedIncorrectPlacement(positionIndex, flaggedNumber) {
+            if (!flaggedIncorrectPlacements.has(positionIndex)) {
+                flaggedIncorrectPlacements.set(positionIndex, new Set());
+            }
+            flaggedIncorrectPlacements.get(positionIndex).add(flaggedNumber);
+            console.log(`Recorded FLAGGED incorrect placement: ${flaggedNumber} at position ${positionIndex}`);
+        }
+
+        /**
+         * Checks if a number was previously FLAGGED as incorrect for a specific position
+         * @param {number} positionIndex - The index of the target box position
+         * @param {string} numberToPlace - The number attempting to be placed
+         * @returns {boolean} True if this placement was previously flagged in feedback
+         */
+        function isFlaggedIncorrectPlacement(positionIndex, numberToPlace) {
+            if (!flaggedIncorrectPlacements.has(positionIndex)) {
+                return false;
+            }
+            return flaggedIncorrectPlacements.get(positionIndex).has(numberToPlace);
+        }
+
+        /**
+         * Clears all flagged incorrect placement records (for reset/new day)
+         */
+        function clearFlaggedIncorrectPlacements() {
+            flaggedIncorrectPlacements.clear();
+            console.log('Cleared all flagged incorrect placement records');
+        }
+
+        /**
+         * Triggers shake animation on an AnswerBox and shows feedback message
+         * @param {HTMLElement} targetBox - The target box element that was attempted
+         */
+        function triggerFlaggedPlacementFeedback(targetBox) {
+            // Find the parent AnswerBox
+            const answerBox = targetBox.closest('.AnswerBox');
+            if (!answerBox) return;
+            
+            // Add shake animation class
+            answerBox.classList.add('incorrect-placement-shake');
+            
+            // Remove the class after animation completes
+            setTimeout(() => {
+                answerBox.classList.remove('incorrect-placement-shake');
+            }, 500);
+            
+            // Show feedback modal
+            showFlaggedPlacementModal();
+        }
+
+        /**
+         * Shows modal with feedback about flagged placement attempt
+         */
+        function showFlaggedPlacementModal() {
+            // Remove any existing modal first
+            const existingModal = document.getElementById('flaggedPlacementModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            const modal = document.createElement('div');
+            modal.id = 'flaggedPlacementModal';
+            modal.className = 'modal-card';
+            modal.style.background = 'linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%)';
+            modal.style.border = '2px solid #ef4444';
+
+            const modalMessage = document.createElement('p');
+            modalMessage.innerHTML = `
+                <strong style="color: #dc2626;">⚠️ Placement Blocked!</strong><br>
+                This number was previously flagged as incorrect!<br>
+                Try a different number or a different position.
+            `;
+            modalMessage.className = 'modal-message';
+            modalMessage.style.color = '#7f1d1d';
+            modal.appendChild(modalMessage);
+
+            const closeButton = document.createElement('button');
+            closeButton.className = 'close-button';
+            closeButton.innerHTML = 'Got it';
+            closeButton.style.background = '#ef4444';
+            closeButton.style.color = 'white';
+            closeButton.style.borderColor = '#dc2626';
+            
+            closeButton.addEventListener('click', () => {
+                modal.remove();
+            });
+            modal.appendChild(closeButton);
+
+            document.body.appendChild(modal);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                if (modal.parentNode) {
+                    modal.remove();
+                }
+            }, 3000);
+        }
+
+        // ============================================================================
+        // ANIMATION TRIGGER FUNCTION
+        // ============================================================================
+        
+        /**
+         * Starts the draggable numbers animation - called when appropriate
+         */
+        function startDraggableAnimation() {
+            if (animationStarted) return; // Prevent multiple calls
+            animationStarted = true;
+            
+            const boxes = document.getElementsByClassName("dragNumBox");
+            if (boxes.length > 0) {
+                animateAllSplitFlaps(todaysCardNums, boxes);
+            }
+        }
+
+        // ============================================================================
+        // ENHANCED RULES MODAL INITIALIZATION
+        // ============================================================================
+        
+        // If it's a new quiz day, always show the modal and clear the "don't show again" setting
+        if (isNewDay) {
+            shouldShowRulesModal = true;
+            // Clear the "don't show again" setting for new quiz days
+            localStorage.removeItem('hideRulesModal');
+            console.log(`New quiz day ${quizDay} detected. Rules modal will be shown.`);
+        } else {
+            // Same day - check if user has hidden the modal and if there's no current game
+            const hasHiddenModal = localStorage.getItem('hideRulesModal') === 'true';
+            const hasGameState = localStorage.getItem('storedNumberGuesses') !== null;
+            
+            // Show modal only if user hasn't hidden it and there's no current game state
+            shouldShowRulesModal = !hasHiddenModal && !hasGameState;
+            
+            if (hasHiddenModal) {
+                console.log('Rules modal hidden by user preference for this day.');
+            } else if (hasGameState) {
+                console.log('Rules modal skipped - game already in progress.');
+            } else {
+                console.log('Rules modal will be shown for same-day visit.');
+            }
+        }
+
+        /**
+         * Enhanced rules modal function with improved responsive design
+         */
+        function showEnhancedRulesModal() {
+            // Create backdrop
+            const backdrop = document.createElement('div');
+            backdrop.className = 'modal-backdrop';
+            backdrop.addEventListener('click', () => {
+                closeRulesModal();
+            });
+            document.body.appendChild(backdrop);
+
+            // Create draggable rules modal
+            const rulesModal = document.createElement('div');
+            rulesModal.id = 'rulesModal';
+            rulesModal.className = 'rules-modal';
+
+            // Variables for drag functionality (disabled on mobile)
+            let offsetX, offsetY, isDragging = false;
+            const isMobile = window.innerWidth <= 768;
+
+            // Enhanced drag functionality (desktop only)
+            if (!isMobile) {
+                rulesModal.addEventListener('mousedown', (event) => {
+                    // Don't start drag if clicking on interactive elements
+                    if (event.target.closest('input, button, label')) return;
+                    
+                    isDragging = true;
+                    const rect = rulesModal.getBoundingClientRect();
+                    offsetX = event.clientX - rect.left;
+                    offsetY = event.clientY - rect.top;
+                    rulesModal.style.cursor = 'grabbing';
+                    event.preventDefault();
+                });
+
+                document.addEventListener('mousemove', (event) => {
+                    if (isDragging) {
+                        const newX = event.clientX - offsetX;
+                        const newY = event.clientY - offsetY;
+                        
+                        // Keep modal within viewport bounds
+                        const maxX = window.innerWidth - rulesModal.offsetWidth;
+                        const maxY = window.innerHeight - rulesModal.offsetHeight;
+                        
+                        rulesModal.style.left = `${Math.max(0, Math.min(newX, maxX))}px`;
+                        rulesModal.style.top = `${Math.max(0, Math.min(newY, maxY))}px`;
+                        rulesModal.style.transform = 'none';
+                        rulesModal.style.position = 'fixed';
+                    }
+                });
+
+                document.addEventListener('mouseup', () => {
+                    if (isDragging) {
+                        isDragging = false;
+                        rulesModal.style.cursor = 'grab';
+                    }
+                });
+            }
+
+            // Create rules content
+            const rulesMessage = document.createElement('p');
+            rulesMessage.className = 'rules-message';
+            rulesMessage.innerHTML = `
+                <strong>🎯 What's the goal?</strong>
+                Fill in the missing numbers for today's seven themed questions!
+
+                <strong>🎮 How do I play?</strong>
+                <ul>
+                    <li><strong>Move numbers:</strong> Tap to select, then tap where you want it (or just drag & drop)</li>
+                    <li><strong>Need options?</strong> Click any blank space to cycle through available numbers</li>
+                    <li><strong>Got 3 tries:</strong> Don't worry, you'll get hints if you mess up</li>
+                    <li><strong>No repeating mistakes:</strong> Wrong answers get blocked so you can't place them again</li>
+                </ul>
+
+                <strong>🛠️ The buttons:</strong>
+                <div class="button-list">
+                    <div class="button-item"><span class="button-name">Submit</span> when you're done</div>
+                    <div class="button-item"><span class="button-name">Reset</span> to start over</div>
+                    <div class="button-item"><span class="button-name">Reveal</span> if you're stuck</div>
+                </div>
+
+                <div class="tip-section">
+                    <strong>💡 Don't stress! The game actually helps you learn from mistakes!</strong>
+                </div>
+            `;
+            rulesModal.appendChild(rulesMessage);
+
+            // Create "don't show again" checkbox with updated label
+            const hideCheckboxContainer = document.createElement('div');
+            hideCheckboxContainer.className = 'hide-checkbox-container';
+
+            const hideCheckbox = document.createElement('input');
+            hideCheckbox.type = 'checkbox';
+            hideCheckbox.id = 'hideRulesCheckbox';
+            hideCheckbox.className = 'hide-checkbox';
+
+            const hideLabel = document.createElement('label');
+            hideLabel.htmlFor = 'hideRulesCheckbox';
+            // Updated label to clarify it only affects the current day
+            hideLabel.innerHTML = 'Don\'t show again today';
+
+            hideCheckboxContainer.appendChild(hideCheckbox);
+            hideCheckboxContainer.appendChild(hideLabel);
+
+            // Enhanced interaction for checkbox container
+            hideCheckboxContainer.addEventListener('click', (event) => {
+                if (event.target !== hideCheckbox) {
+                    event.preventDefault();
+                    hideCheckbox.checked = !hideCheckbox.checked;
+                }
+            });
+
+            rulesModal.appendChild(hideCheckboxContainer);
+
+            // Create close button with both click and touch support
+            const closeButton = document.createElement('button');
+            closeButton.className = 'close-button';
+            closeButton.innerHTML = 'Close';
+            
+            // Function to handle close action - START ANIMATION AFTER MODAL IS CLOSED
+            const handleClose = () => {
+                // Save preference based on checkbox state
+                if (hideCheckbox.checked) {
+                    localStorage.setItem('hideRulesModal', 'true');
+                    console.log('Rules modal hidden for remaining visits today.');
+                } else {
+                    localStorage.setItem('hideRulesModal', 'false');
+                    console.log('Rules modal preference set to show for future visits today.');
+                }
+                closeRulesModal();
+                
+                // START ANIMATION AFTER MODAL IS CLOSED
+                setTimeout(() => {
+                    startDraggableAnimation();
+                }, 100);
+            };
+            
+            closeButton.addEventListener('click', handleClose);
+            
+            rulesModal.appendChild(closeButton);
+
+            // Add modal to page
+            document.body.appendChild(rulesModal);
+
+            // Prevent body scroll on mobile when modal is open
+            document.body.style.overflow = 'hidden';
+        }
+
+        /**
+         * Closes the rules modal and restores scroll
+         */
+        function closeRulesModal() {
+            const modal = document.getElementById('rulesModal');
+            const backdrop = document.querySelector('.modal-backdrop');
+            
+            if (modal) modal.remove();
+            if (backdrop) backdrop.remove();
+            
+            // Restore body scroll
+            document.body.style.overflow = '';
+        }
+
+        if (shouldShowRulesModal) {
+            showEnhancedRulesModal();
+        }
+
+        // ============================================================================
+        // WINDOW EVENT HANDLERS - UPDATED TO HANDLE NEW DAY LOGIC
+        // ============================================================================
+        
+       // Restore game state when page loads
+       window.addEventListener('load', (event) => {
+    
+                // Get stored guess count from localStorage
+    const storedGuesses = parseInt(localStorage.getItem('storedNumberGuesses'), 10);
+    const gameCompletedDay = parseInt(localStorage.getItem('gameCompletedDay'), 10);
+
+    // If it's a new day, reset guesses to 3 and clear any old game state
+    if (isNewDay) {
+        numberGuesses = 3;
+        localStorage.removeItem('storedNumberGuesses');
+        localStorage.removeItem('storedQuizDay');
+        
+        // IMPORTANT: Re-store the current quiz day after clearing old data
+        localStorage.setItem('storedQuizDay', quizDay);
+        
+        // Clear game completion state for new day
+        if (isNaN(gameCompletedDay) || gameCompletedDay !== quizDay) {
+            clearGameCompletionState();
+        }
+        
+        // Clear any highlights that might have been stored for previous day
+        clearIncorrectHighlight();
+        clearCorrectHighlight();
+        
+        // Clear flagged placements for new day
+        clearFlaggedIncorrectPlacements();
+        
+        // Reset cycling state for new day
+        targetBoxCyclingState = {};
+        
+        console.log(`New quiz day ${quizDay} initialized. All previous day data cleared.`);
+    } else {
+        // Same day - restore previous guess count
+        if (isNaN(storedGuesses)) {
+            numberGuesses = 3;
+        } else {
+            numberGuesses = storedGuesses;
+        }
+        console.log(`Continuing quiz day ${quizDay}. Restored ${numberGuesses} guesses.`);
+    }
+
+    updateGuessesLeftDisplay();
+    updateStreakDisplay(); // Initialize streak display
+
+            // Update wrong guess indicators based on remaining guesses (only if same day)
+            if (!isNewDay && storedGuesses < 3) {
+                
+                // Show first wrong guess (2 guesses left)
+                if (storedGuesses == 2) {
+                    const wrongFirstGuess = document.getElementById('wrongFirstGuess');
+                    if (wrongFirstGuess) wrongFirstGuess.className = "x-circle x-circle-red";
+                }
+
+                // Show first and second wrong guesses (1 guess left)
+                if (storedGuesses == 1) {
+                    const wrongFirstGuess = document.getElementById('wrongFirstGuess');
+                    const wrongSecondGuess = document.getElementById('wrongSecondGuess');
+                    if (wrongFirstGuess) wrongFirstGuess.className = "x-circle x-circle-red";
+                    if (wrongSecondGuess) wrongSecondGuess.className = "x-circle x-circle-red";
+                }
+
+                // Show all wrong guesses (game over)
+                if (storedGuesses == 0) {
+                    const wrongFirstGuess = document.getElementById('wrongFirstGuess');
+                    const wrongSecondGuess = document.getElementById('wrongSecondGuess');
+                    const wrongThirdGuess = document.getElementById('wrongThirdGuess');
+                    if (wrongFirstGuess) wrongFirstGuess.className = "x-circle x-circle-red";
+                    if (wrongSecondGuess) wrongSecondGuess.className = "x-circle x-circle-red";
+                    if (wrongThirdGuess) wrongThirdGuess.className = "x-circle x-circle-red";
+                }
+            }
+            
+            // Check if game was already completed and restore state
+            checkAndRestoreGameState();
+
+            // START ANIMATION IMMEDIATELY IF NO RULES MODAL WAS SHOWN
+            if (!shouldShowRulesModal) {
+                setTimeout(() => {
+                    startDraggableAnimation();
+                }, 300); // Minimal delay to ensure everything is loaded
+            }
+        });
+
+        // Log game state when page unloads (for debugging)
+        window.addEventListener('unload', () => {
+            console.log('Number of guesses saved:', localStorage.getItem('storedNumberGuesses'));
+            console.log('Window is being unloaded.');
+        });
+
+        // Add theme display after quiz data is initialized
+        const themeContainer = document.createElement('div');
+        themeContainer.className = 'theme-container';
+        themeContainer.innerHTML = `<h2 class="theme-title">Today's Theme: <span class="theme-name">${todaysTheme}</span></h2>`;
+        document.querySelector('main').appendChild(themeContainer);
+
+        // ============================================================================
+        // DRAGGABLE NUMBER BOXES CREATION
+        // ============================================================================
+        
+        // Create container for draggable number boxes
+        const container = document.createElement('div');
+        container.className = "draggableBoxContainer";
+
+        // Create 7 draggable number boxes
+        for (let i = 0; i < 7; i++) {
+            const draggableBox = document.createElement('div');
+            draggableBox.className = "dragNumBox";
+            draggableBox.draggable = true;
+
+            // Variables for custom drag behavior (if needed)
+            let offsetX, offsetY;
+
+            // Custom drag start handler
+            function startDrag(event) {
+                event.preventDefault();
+                const touch = event.type.startsWith('touch') ? event.touches[0] : event;
+                offsetX = touch.clientX - draggableBox.offsetLeft;
+                offsetY = touch.clientY - draggableBox.offsetTop;
+                draggableBox.style.cursor = 'grabbing';
+            }
+
+            // Custom drag handler
+            function drag(event) {
+                event.preventDefault();
+                if (event.buttons === 1 || event.type.startsWith('touch')) {
+                    const touch = event.type.startsWith('touch') ? event.touches[0] : event;
+                    draggableBox.style.left = `${touch.clientX - offsetX}px`;
+                    draggableBox.style.top = `${touch.clientY - offsetY}px`;
+                }
+            }
+
+            // Custom drag end handler
+            function endDrag() {
+                draggableBox.style.cursor = 'grab';
+            }
+
+            container.appendChild(draggableBox);
+        }
+
+        // Add container to page
+        document.body.appendChild(container);
+
+        // NOTE: Animation is now triggered conditionally in window load event or modal close handler
+        // No longer automatically triggered here with setTimeout
+
+        // ============================================================================
+        // SPLIT-FLAP ANIMATION FUNCTIONS
+        // ============================================================================
+
+        /**
+         * Creates split-flap display structure for a number box
+         * @param {HTMLElement} box - The dragNumBox element
+         * @param {string|number} content - The number to display
+         */
+         function createSplitFlapStructure(box, content) {
+        box.innerHTML = '';
+        
+        const container = document.createElement('div');
+        container.className = 'split-flap-container';
+        
+        const topFlap = document.createElement('div');
+        topFlap.className = 'split-flap-top';
+        topFlap.setAttribute('data-content', content);
+        
+        const bottomFlap = document.createElement('div');
+        bottomFlap.className = 'split-flap-bottom';
+        bottomFlap.setAttribute('data-content', content);
+        
+        container.appendChild(topFlap);
+        container.appendChild(bottomFlap);
+        box.appendChild(container);
+        
+        box.classList.add('preparing-animation');
+    }
+
+    /**
+     * Enhanced split-flap animation with realistic timing
+     */
+    function animateSplitFlap(box, delay = 0) {
+        setTimeout(() => {
+            // First, show the mechanical preparation
+            box.classList.add('showing');
+            const container = box.querySelector('.split-flap-container');
+            
+            setTimeout(() => {
+                // Start the actual flip animation
+                box.classList.add('split-flap-animating');
+                
+                // Get responsive animation duration from CSS
+                const style = getComputedStyle(document.documentElement);
+                const duration = parseFloat(style.getPropertyValue('--split-flap-animation-duration')) * 1000;
+                
+                // Clean up after animation completes
+                setTimeout(() => {
+                    box.classList.remove('split-flap-animating', 'preparing-animation', 'showing');
+                    
+                    // Replace with simple number display for normal interaction
+                    const content = box.querySelector('.split-flap-top').getAttribute('data-content');
+                    box.innerHTML = content;
+                    
+                    // Restore original styling
+                    box.style.background = '';
+                }, duration + 80); // Small buffer for cleanup
+                
+            }, 160); // Brief preparation phase
+            
+        }, delay);
+    }
+
+    /**
+     * Enhanced animation sequencing with more realistic staggering
+     */
+    function animateAllSplitFlaps(numbers, boxes) {
+        const style = getComputedStyle(document.documentElement);
+        const baseDelay = parseInt(style.getPropertyValue('--split-flap-stagger-delay'));
+        
+        // Create split-flap structure for all boxes first
+        for (let i = 0; i < numbers.length; i++) {
+            createSplitFlapStructure(boxes[i], numbers[i]);
+        }
+        
+        // Animate with more pronounced staggering and slight randomness
+        for (let i = 0; i < numbers.length; i++) {
+            // Create more realistic mechanical timing variations
+            const mechanicalVariation = (Math.random() - 0.5) * 100; // ±50ms variation
+            const delay = i * baseDelay + mechanicalVariation + (i * 50); // Increasing gaps
+            
+            animateSplitFlap(boxes[i], Math.max(0, delay));
+        }
+    }
+
+
+            // Optional: Add enhanced visual state when scrolled
+            window.addEventListener('scroll', () => {
+            const container = document.querySelector('.draggableBoxContainer');
+            if (window.scrollY > 50) {
+                container.classList.add('scrolled');
+            } else {
+                container.classList.remove('scrolled');
+            }
+            });
+
+
+        // ============================================================================
+        // ANSWER BOXES CREATION
+        // ============================================================================
+        
+        // Create container for answer boxes
+        const verticalContainer = document.createElement('div');
+        verticalContainer.className = "verticalContainer";
+
+        // Create 7 answer boxes
+        for (let i = 0; i < 7; i++) {
+            const rectangle = document.createElement('div');
+            rectangle.className = "AnswerBox";
+            rectangle.draggable = false;
+            verticalContainer.appendChild(rectangle);
+        }
+
+        // Add answer container to page
+        document.body.appendChild(verticalContainer);
+
+        // Add question text panes to answer boxes
+        document.querySelectorAll('.AnswerBox').forEach((rectangle, index) => {
+            const textPane = document.createElement('div');
+            textPane.className = 'text-pane';
+            rectangle.style.position = 'relative';
+            rectangle.appendChild(textPane);
+        });
+
+        // Populate question text panes
+        document.querySelectorAll('.AnswerBox').forEach((rectangle, index) => {
+            if (index < todaysQuestions.length) {
+                const textPane = rectangle.querySelector('div');
+                if (textPane) {
+                    textPane.innerHTML = todaysQuestions[index];
+                }
+            }
+        });
+
+        // Create number display boxes within answer boxes
+        document.querySelectorAll('.AnswerBox').forEach((rectangle, index) => {
+            if (index < displayedNums.length) {
+                const numbers = displayedNums[index].split('');
+                const numberContainer = document.createElement('div');
+                numberContainer.className = 'numberContainer';
+
+                // Create individual number boxes
+                numbers.forEach((num) => {
+                    const numberBox = document.createElement('div');
+                    numberBox.className = 'numBox';
+                    numberBox.innerHTML = num;
+                    numberContainer.appendChild(numberBox);
+                });
+
+                rectangle.appendChild(numberContainer);
+
+                // Initialize UI state after boxes are created
+                setTimeout(() => {
+                    updatePulsingState();
+                    addTargetBoxClickHandlers();
+                }, 100);
+
+                // Add drag and drop functionality to target boxes
+                const numberBoxes = rectangle.querySelectorAll('div');
+                numberBoxes.forEach((numberBox) => {
+                    if (numberBox.innerHTML === '_') {
+                        numberBox.className = 'numBox drop-target';
+
+                        // Allow dropping on target boxes
+                        numberBox.addEventListener('dragover', (event) => {
+                            event.preventDefault();
+                            if (numberBox.innerHTML.trim() !== '_') {
+                                event.dataTransfer.dropEffect = 'none';
+                            }
+                        });
+
+                        // Enhanced drop event handler with flagged placement checking
+                        numberBox.addEventListener('drop', (event) => {
+                            event.preventDefault();
+                            if (numberBox.innerHTML.trim() === '_') {
+                                const draggedElement = document.querySelector('.dragging');
+                                if (draggedElement) {
+                                    // Find position index
+                                    const allTargetBoxes = document.querySelectorAll('.drop-target');
+                                    let positionIndex = -1;
+                                    for (let i = 0; i < allTargetBoxes.length; i++) {
+                                        if (allTargetBoxes[i] === numberBox) {
+                                            positionIndex = i;
+                                            break;
+                                        }
+                                    }
+                                    
+                                    // CHECK FOR FLAGGED INCORRECT PLACEMENT
+                                    const numberToPlace = draggedElement.innerHTML.trim();
+                                    if (positionIndex !== -1 && isFlaggedIncorrectPlacement(positionIndex, numberToPlace)) {
+                                        triggerFlaggedPlacementFeedback(numberBox);
+                                        return; // Block the placement
+                                    }
+                                    
+                                    // Original placement logic
+                                    numberBox.innerHTML = draggedElement.innerHTML;
+                                    draggedElement.style.visibility = 'hidden';
+                                    updatePulsingState();
+                                    addTargetBoxClickHandlers();
+                                }
+                            }
+                        });
+                    }
+                });
+            }
+        });
+
+        // Add drag start/end classes to draggable boxes
+        document.querySelectorAll('.dragNumBox').forEach((draggableBox) => {
+            draggableBox.addEventListener('dragstart', () => {
+                draggableBox.classList.add('dragging');
+            });
+
+            draggableBox.addEventListener('dragend', () => {
+                draggableBox.classList.remove('dragging');
+            });
+        });
+
+        // ============================================================================
+        // ENHANCED TOUCH INTERACTION FUNCTIONS
+        // ============================================================================
+
+        // Add this function to handle draggable box selection
+        function handleDraggableSelection(draggableBox, index) {
+            // Don't allow selection if box is hidden
+            if (draggableBox.style.visibility === 'hidden') {
+                return;
+            }
+            
+            // Clear any existing selection
+            clearDraggableSelection();
+            
+            // If clicking the same box again, just deselect
+            if (selectedDraggableIndex === index) {
+                selectedDraggableIndex = null;
+                updateSelectionUI();
+                return;
+            }
+            
+            // Select this box
+            selectedDraggableIndex = index;
+            draggableBox.classList.add('selected');
+            updateSelectionUI();
+        }
+
+        // Add this function to clear draggable selection
+        function clearDraggableSelection() {
+            document.querySelectorAll('.dragNumBox').forEach(box => {
+                box.classList.remove('selected');
+            });
+            selectedDraggableIndex = null;
+            updateSelectionUI();
+        }
+
+        // Add this function to update selection UI
+        function updateSelectionUI() {
+            const targetBoxes = document.querySelectorAll('.drop-target');
+            
+            if (selectedDraggableIndex !== null) {
+                // Highlight empty target boxes
+                targetBoxes.forEach(box => {
+                    if (box.innerHTML.trim() === '_') {
+                        box.classList.add('awaiting-selection');
+                    }
+                });
+            } else {
+                // Clear highlights
+                targetBoxes.forEach(box => {
+                    box.classList.remove('awaiting-selection');
+                });
+            }
+        }
+
+        // Enhanced function to handle selection-based placement with flagged placement checking
+        // Enhanced function to handle selection-based placement with flagged placement checking
+function handleSelectionPlacementEnhanced(targetBox) {
+    if (selectedDraggableIndex === null || targetBox.innerHTML.trim() !== '_') {
+        return false; // No selection or target not empty
+    }
+    
+    const draggableBoxes = document.getElementsByClassName("dragNumBox");
+    const selectedDraggable = draggableBoxes[selectedDraggableIndex];
+    
+    if (!selectedDraggable || selectedDraggable.style.visibility === 'hidden') {
+        return false;
+    }
+    
+    // Find the position index of this target box
+    const allTargetBoxes = document.querySelectorAll('.drop-target');
+    let positionIndex = -1;
+    for (let i = 0; i < allTargetBoxes.length; i++) {
+        if (allTargetBoxes[i] === targetBox) {
+            positionIndex = i;
+            break;
+        }
+    }
+    
+    if (positionIndex === -1) return false;
+    
+    const numberToPlace = selectedDraggable.innerHTML.trim();
+    
+    // CHECK FOR FLAGGED INCORRECT PLACEMENT
+    if (isFlaggedIncorrectPlacement(positionIndex, numberToPlace)) {
+        triggerFlaggedPlacementFeedback(targetBox);
+        return 'blocked'; // Return special value for blocked placement
+    }
+    
+    // Place the number (original logic)
+    targetBox.innerHTML = selectedDraggable.innerHTML;
+    selectedDraggable.style.visibility = 'hidden';
+    
+    // Clear selection
+    clearDraggableSelection();
+    updatePulsingState();
+    addTargetBoxClickHandlers();
+    
+    return true; // Successfully placed
+}
+
+        // ADD this event handler for document clicks to clear selection
+        function handleDocumentClick(event) {
+            // Don't clear selection if clicking on draggable boxes or target boxes
+            if (event.target.closest('.dragNumBox') || 
+                event.target.closest('.drop-target') ||
+                event.target.closest('.numBox')) {
+                return;
+            }
+            
+            // Clear selection when clicking elsewhere
+            clearDraggableSelection();
+        }
+
+        // ============================================================================
+        // UI STATE MANAGEMENT FUNCTIONS - UPDATED
+        // ============================================================================
+        
+        /**
+         * Updates the "X guesses left" display text - UPDATED VERSION
+         */
+        function updateGuessesLeftDisplay() {
+            const guessesLeftLabel = document.getElementById('guessesLeftLabel');
+            if (guessesLeftLabel) {
+                if (isGameComplete()) {
+                    guessesLeftLabel.innerHTML = 'No guesses available';
+                } else if (numberGuesses === 1) {
+                    guessesLeftLabel.innerHTML = '1 guess left';
+                } else if (numberGuesses > 1) {
+                    guessesLeftLabel.innerHTML = `${numberGuesses} guesses left`;
+                } else {
+                    guessesLeftLabel.innerHTML = 'No guesses available';
+                }
+            }
+        }
+
+        /**
+         * Updates the pulsing animation and visual state - UPDATED VERSION
+         */
+        function updatePulsingState() {
+            const allNumBoxes = document.querySelectorAll('div[class*="drop-target"]');
+            const submitButton = document.getElementById('submitButton');
+            let allFilled = true;
+            const gameComplete = isGameComplete();
+            
+            allNumBoxes.forEach(box => {
+                if (box.innerHTML.trim() === '_') {
+                    // Empty boxes: only pulse if game is not complete
+                    if (!gameComplete) {
+                        box.classList.add('pulse-animation');
+                        box.classList.add('clickable-target');
+                    } else {
+                        box.classList.remove('pulse-animation');
+                        box.classList.remove('clickable-target');
+                    }
+                    box.classList.remove('filled');
+                    allFilled = false;
+                } else {
+                    // Filled boxes: no pulse, clickable only if game not complete
+                    box.classList.remove('pulse-animation');
+                    box.classList.add('filled');
+                    
+                    if (!gameComplete) {
+                        box.classList.add('clickable-target');
+                    } else {
+                        box.classList.remove('clickable-target');
+                    }
+                }
+            });
+            
+            // Pulse submit button when all boxes are filled (only if game not complete)
+            if (allFilled && submitButton && !gameComplete) {
+                submitButton.classList.add('submit-button-pulse');
+            } else if (submitButton) {
+                submitButton.classList.remove('submit-button-pulse');
+            }
+            
+            // Update selection UI
+            updateSelectionUI();
+        }
+
+        /**
+         * Adds click/touch handlers to target boxes for cycling through numbers
+         */
+        function addTargetBoxClickHandlers() {
+            document.querySelectorAll('div[class*="drop-target"]').forEach(targetBox => {
+                // Remove existing handlers to prevent duplicates
+                targetBox.removeEventListener('click', handleTargetBoxClick);
+                targetBox.removeEventListener('touchend', handleTargetBoxClick);
+                
+                // Add new handlers
+                targetBox.addEventListener('click', handleTargetBoxClick);
+                targetBox.addEventListener('touchend', handleTargetBoxClick);
+            });
+        }
+
+        /**
+         * Enhanced handler for clicking/touching target boxes - prevents flagged incorrect placements
+         */
+         function handleTargetBoxClick(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    const targetBox = event.target;
+    
+    // Find the index of this target box
+    const allTargetBoxes = document.querySelectorAll('.drop-target');
+    let targetBoxIndex = -1;
+    for (let i = 0; i < allTargetBoxes.length; i++) {
+        if (allTargetBoxes[i] === targetBox) {
+            targetBoxIndex = i;
+            break;
+        }
+    }
+    
+    if (targetBoxIndex === -1) return;
+    
+    // Try selection-based placement first
+    const selectionResult = handleSelectionPlacementEnhanced(targetBox);
+    if (selectionResult === true) {
+        return; // Successfully placed via selection
+    }
+    if (selectionResult === 'blocked') {
+        return; // Placement was blocked - don't continue with cycle logic
+    }
+    
+    // Fall back to existing logic with enhancements (only if no selection was active)
+    if (targetBox.innerHTML.trim() === '_') {
+        // Empty box clicked - cycle through available numbers (with flagged checking)
+        placeNextAvailableNumberEnhanced(targetBox, targetBoxIndex);
+    } else {
+        // Filled box clicked - return number to original position (existing logic)
+        returnNumberToOriginal(targetBox, targetBoxIndex);
+    }
+}
+
+        /**
+         * Enhanced function to place next available number with flagged placement checking
+         * Skips flagged numbers and continues cycling to find the next valid placement
+         */
+function placeNextAvailableNumberEnhanced(targetBox, targetBoxIndex) {
+    const boxes = document.getElementsByClassName("dragNumBox");
+    
+    // Initialize cycling state for this target box if not exists
+    if (!(targetBoxIndex in targetBoxCyclingState)) {
+        targetBoxCyclingState[targetBoxIndex] = 0;
+    }
+    
+    let startIndex = targetBoxCyclingState[targetBoxIndex];
+    let currentIndex = startIndex;
+    let attempts = 0;
+    let skippedFlagged = 0;
+    
+    // Find the next available draggable box, starting from current cycling position
+    do {
+        const draggableBox = boxes[currentIndex];
+        
+        if (draggableBox && draggableBox.style.visibility !== 'hidden') {
+            const numberToPlace = draggableBox.innerHTML.trim();
+            
+            // CHECK FOR FLAGGED INCORRECT PLACEMENT
+            if (isFlaggedIncorrectPlacement(targetBoxIndex, numberToPlace)) {
+                console.log(`⭕ CLICK-TO-CYCLE: Skipping flagged number ${numberToPlace} at position ${targetBoxIndex}`);
+                skippedFlagged++;
+            } else {
+                // Found an available number that's not flagged - place it with visual effect
+                console.log(`✅ CLICK-TO-CYCLE: Placing ${numberToPlace} at position ${targetBoxIndex}${skippedFlagged > 0 ? ` (skipped ${skippedFlagged} flagged numbers)` : ''}`);
+                
+                // STEP 1: Make draggable number disappear first
+                draggableBox.style.visibility = 'hidden';
+                
+                // STEP 2: Brief delay, then show number in target box
+                setTimeout(() => {
+                    targetBox.innerHTML = numberToPlace;
+                    
+                    // IMPORTANT: Update cycling state to the NEXT position for future clicks
+                    targetBoxCyclingState[targetBoxIndex] = (currentIndex + 1) % boxes.length;
+                    
+                    updatePulsingState();
+                }, 150); // 150ms delay for smooth visual transition
+                
+                return;
+            }
+        }
+        
+        // Move to next draggable box position
+        currentIndex = (currentIndex + 1) % boxes.length;
+        attempts++;
+        
+    } while (currentIndex !== startIndex && attempts < boxes.length);
+    
+    // If we get here, we've cycled through all boxes and found no valid placements
+    console.log(`🚫 CLICK-TO-CYCLE: All available numbers (${attempts - skippedFlagged} total) are flagged at position ${targetBoxIndex}`);
+    console.log(`🔍 Target box remains empty - no valid numbers can be placed`);
+    triggerFlaggedPlacementFeedback(targetBox);
+}
+
+
+        /**
+         * Returns a number from target box to its original draggable position
+         */
+        function returnNumberToOriginal(targetBox, targetBoxIndex) {
+            const numberToReturn = targetBox.innerHTML.trim();
+            
+            // Check if this is the highlighted incorrect or correct box
+            const isHighlightedBox = targetBox === highlightedIncorrectBox;
+            const isHighlightedCorrectBox = targetBox === highlightedCorrectBox; 
+            
+            // Find the original draggable box that had this number and is currently hidden
+            const boxes = document.getElementsByClassName("dragNumBox");
+            let originalDraggableBox = null;
+            
+            for (let i = 0; i < boxes.length; i++) {
+                if (boxes[i].innerHTML === numberToReturn && 
+                    boxes[i].style.visibility === 'hidden') {
+                    originalDraggableBox = boxes[i];
+                    break;
+                }
+            }
+            
+            if (originalDraggableBox) {
+                // Clear the target box
+                targetBox.innerHTML = '_';
+                
+                // Make the original draggable box visible again
+                originalDraggableBox.style.visibility = 'visible';
+                
+                // Clear any selection if the returned number was selected
+                if (selectedDraggableIndex !== null) {
+                    const selectedBox = boxes[selectedDraggableIndex];
+                    if (selectedBox && selectedBox.innerHTML === numberToReturn) {
+                        clearDraggableSelection();
+                    }
+                }
+                
+                // If this was the highlighted incorrect box, clear the highlight
+                if (isHighlightedBox) {
+                    clearIncorrectHighlight();
+                }
+                
+                if (isHighlightedCorrectBox) {  
+                    clearCorrectHighlight();
+                }
+
+                // Update UI state
+                updatePulsingState();
+            }
+        }
+
+        // ============================================================================
+        // INCORRECT ANSWER HIGHLIGHTING FUNCTIONS (ENHANCED TO RECORD FLAGGED PLACEMENTS)
+        // ============================================================================
+        
+        /**
+         * Enhanced function to highlight incorrect answer AND record it as flagged
+         */
+        function highlightOneIncorrectAnswer() {
+            // Clear any existing highlights
+            clearIncorrectHighlight();
+            
+            const dropTargets = document.querySelectorAll('.drop-target');
+            const incorrectBoxes = [];
+            
+            // Find all incorrect answers
+            dropTargets.forEach((box, index) => {
+                if (box.innerHTML.trim() !== sequentialCardNums[index] && box.innerHTML.trim() !== '_') {
+                    incorrectBoxes.push({ box, index });
+                }
+            });
+            
+            // If there are incorrect answers, highlight the first one
+            if (incorrectBoxes.length > 0) {
+                const randomIncorrect = incorrectBoxes[0];
+                highlightedIncorrectBox = randomIncorrect.box;
+                highlightedQuestionIndex = randomIncorrect.index;
+                
+                // Add highlight class
+                highlightedIncorrectBox.classList.add('incorrect-highlight');
+                
+                // RECORD THIS AS A FLAGGED INCORRECT PLACEMENT
+                const flaggedNumber = randomIncorrect.box.innerHTML.trim();
+                recordFlaggedIncorrectPlacement(randomIncorrect.index, flaggedNumber);
+                
+                return {
+                    questionNumber: randomIncorrect.index + 1,
+                    playerAnswer: flaggedNumber,
+                    correctAnswer: sequentialCardNums[randomIncorrect.index]
+                };
+            }
+            
+            return null;
+        }
+
+        /**
+         * Clears the incorrect answer highlight
+         */
+        function clearIncorrectHighlight() {
+            if (highlightedIncorrectBox) {
+                highlightedIncorrectBox.classList.remove('incorrect-highlight');
+                highlightedIncorrectBox = null;
+                highlightedQuestionIndex = -1;
+            }
+        }
+
+        // ============================================================================
+        // CORRECT ANSWER HIGHLIGHTING FUNCTIONS
+        // ============================================================================
+
+        // Add this new global variable to track highlighted boxes
+        let highlightedCorrectIndices = new Set(); // Track which correct boxes have been highlighted
+
+        function highlightOneCorrectAnswer() {
+            // Clear any existing correct highlights (ensures only one box highlighted at a time)
+            clearCorrectHighlight();
+            
+            const dropTargets = document.querySelectorAll('.drop-target');
+            const correctlyFilledBoxes = [];
+            
+            // Find all boxes that contain correct answers
+            dropTargets.forEach((box, index) => {
+                if (box.innerHTML.trim() !== '_' && 
+                    box.innerHTML.trim() === sequentialCardNums[index]) {
+                    correctlyFilledBoxes.push({ box, index });
+                }
+            });
+            
+            // Filter out boxes that have already been highlighted
+            const unhighlightedCorrectBoxes = correctlyFilledBoxes.filter(
+                item => !highlightedCorrectIndices.has(item.index)
+            );
+            
+            // If we've highlighted all correct boxes, reset and start over
+            if (unhighlightedCorrectBoxes.length === 0 && correctlyFilledBoxes.length > 0) {
+                highlightedCorrectIndices.clear();
+                unhighlightedCorrectBoxes.push(...correctlyFilledBoxes);
+            }
+            
+            // Highlight exactly ONE correct box
+            if (unhighlightedCorrectBoxes.length > 0) {
+                const randomCorrect = unhighlightedCorrectBoxes[
+                    Math.floor(Math.random() * unhighlightedCorrectBoxes.length)
+                ];
+                
+                // Set the single highlighted box
+                highlightedCorrectBox = randomCorrect.box;
+                
+                // Add hint highlight class (green highlight) to this ONE box
+                highlightedCorrectBox.classList.add('correct-hint');
+                
+                // Track that this specific box has been highlighted
+                highlightedCorrectIndices.add(randomCorrect.index);
+                
+                return {
+                    questionNumber: randomCorrect.index + 1,
+                    correctAnswer: sequentialCardNums[randomCorrect.index]
+                };
+            }
+            
+            return null;
+        }
+
+        /**
+         * Clears the correct answer highlight
+         */
+        function clearCorrectHighlight() {
+            if (highlightedCorrectBox) {
+                highlightedCorrectBox.classList.remove('correct-hint');
+                highlightedCorrectBox = null;
+            }
+        }
+
+        // ============================================================================
+        // WRONG GUESS INDICATORS CREATION
+        // ============================================================================
+        
+        // Create wrong guess indicators (X circles)
+        if (!document.querySelector('.error-container')) {
+            const wrongGuessContainer = document.createElement('div');
+            wrongGuessContainer.className = 'error-container';
+            
+            const errorGroup = document.createElement('div');
+            errorGroup.className = "error-group";
+
+            const errorLabel = document.createElement('div');
+            errorLabel.className = 'error-label';
+            errorLabel.id = 'guessesLeftLabel'; // Add this ID
+            errorLabel.innerHTML = '3 guesses left'; // Add this text
+
+            errorGroup.appendChild(errorLabel);
+
+            // Create container for X circles
+            const xCirclesContainer = document.createElement('div');
+            xCirclesContainer.className = 'x-circles-container';
+
+            // Create three X circles for wrong guesses
+            const wrongFirstGuess = document.createElement('div');
+            wrongFirstGuess.id = 'wrongFirstGuess';
+            wrongFirstGuess.className = "x-circle x-circle-grey";
+
+            const wrongSecondGuess = document.createElement('div');
+            wrongSecondGuess.id = 'wrongSecondGuess';
+            wrongSecondGuess.className = "x-circle x-circle-grey";
+
+            const wrongThirdGuess = document.createElement('div');
+            wrongThirdGuess.id = 'wrongThirdGuess';
+            wrongThirdGuess.className = "x-circle x-circle-grey";
+
+            // Add X circles to their container
+            xCirclesContainer.appendChild(wrongFirstGuess);
+            xCirclesContainer.appendChild(wrongSecondGuess);
+            xCirclesContainer.appendChild(wrongThirdGuess);
+
+            // Add both label and X circles container to error group
+            errorGroup.appendChild(xCirclesContainer);
+
+            wrongGuessContainer.appendChild(errorGroup);
+            verticalContainer.appendChild(wrongGuessContainer);
+        }
+
+        // ============================================================================
+        // GAME CONTROL BUTTONS CREATION
+        // ============================================================================
+        
+        // Create button container
+        if (!document.querySelector('#buttonContainer')) {
+            const buttonContainer = document.createElement('div');
+            buttonContainer.id = 'buttonContainer';
+            buttonContainer.className = 'button-container';
+
+            verticalContainer.parentNode.appendChild(buttonContainer);
+        }
+
+        // Create Submit button
+        if (!document.querySelector('button#submitButton')) {
+            const submitButton = document.createElement('button');
+            submitButton.id = 'submitButton';
+            submitButton.innerHTML = 'Submit';
+            submitButton.className = 'submit-button';
+
+            buttonContainer.appendChild(submitButton);
+
+            submitButton.addEventListener('click', () => {
+                const dropTargets = document.querySelectorAll('.drop-target');
+                let allFilled = true;
+
+                // Check if all target boxes are filled
+                dropTargets.forEach((box) => {
+                    if (box.innerHTML === '_' || box.innerHTML.trim() === '') {
+                        allFilled = false;
+                    }
+                });
+
+                // Show error if not all boxes are filled
+                if (!allFilled) {
+                    const modal = document.createElement('div');
+                    modal.id = 'modalCard';
+                    modal.className = 'modal-card';
+
+                    const modalMessage = document.createElement('p');
+                    modalMessage.innerHTML = 'Please fill every blank space before submitting your answer.';
+                    modalMessage.className = 'modal-message';
+                    modal.appendChild(modalMessage);
+
+                    const closeButton = document.createElement('button');
+                    closeButton.className = 'close-button';
+                    closeButton.innerHTML = 'Close';
+                   
+                    closeButton.addEventListener('click', () => {
+                        modal.remove();
+                    });
+                    modal.appendChild(closeButton);
+
+                    document.body.appendChild(modal);
+                    return;
+                }
+
+                // Check if all answers are correct
+                let allCorrect = true;
+                dropTargets.forEach((box, index) => {
+                    if (box.innerHTML.trim() !== sequentialCardNums[index]) {
+                        allCorrect = false;
+                    }
+                });
+
+                if (allCorrect) {
+                    // Player won! Clear flagged placements on win
+                    clearFlaggedIncorrectPlacements();
+                    
+                    // Show correct answers with highlighting
+                    showCorrectAnswers();
+                    
+                    // Update statistics with enhanced streak tracking
+                    const stats = updateGameStats('won');
+                    
+                    // Show celebration with statistics
+                    const celebrationBanner = document.createElement('div');
+                    celebrationBanner.id = 'celebrationBanner';
+                    celebrationBanner.className = 'celebration-banner';
+
+                    const bannerMessage = document.createElement('div');
+                    bannerMessage.className = 'banner-message';
+                    bannerMessage.innerHTML = `
+                        <h1 style="margin: 0 0 15px 0; font-size: clamp(20px, 4vw, 28px);">🎉 Congratulations! 🎉</h1>
+                        <p style="margin: 0 0 10px 0; font-size: clamp(16px, 3.5vw, 20px); font-weight: 600;">All seven numbers match!</p>
+                        <p style="margin: 0; font-size: clamp(14px, 3vw, 18px); font-weight: 500; color: #b45309;">${formatStatsMessage(stats)}</p>
+                    `;
+
+                    celebrationBanner.appendChild(bannerMessage);
+                    document.body.appendChild(celebrationBanner);
+
+                    // Clear any selections and highlights
+                    clearIncorrectHighlight();
+                    clearCorrectHighlight();
+                    clearDraggableSelection();
+
+                    // Clean up game state
+                    localStorage.removeItem('storedNumberGuesses');
+
+                    // DISABLE ALL BUTTONS AFTER WINNING
+                    disableGameButtons();
+                    showGameCompleteMessage();
+                    
+                    // Show sources button since player completed the quiz
+                    showSourcesButton();
+                    
+                    // Disable draggable interactions
+                    document.querySelectorAll('.dragNumBox').forEach((draggableBox) => {
+                        draggableBox.setAttribute('draggable', false);
+                        draggableBox.style.cursor = 'not-allowed';
+                        draggableBox.style.opacity = '0.5';
+                    });
+
+                    document.querySelectorAll('.drop-target').forEach((dropTarget) => {
+                        dropTarget.style.cursor = 'default';
+                        dropTarget.removeEventListener('click', handleTargetBoxClick);
+                        dropTarget.removeEventListener('touchend', handleTargetBoxClick);
+                    });
+
+                    // Remove celebration banner after 10 seconds (reduced from 50s since game is complete)
+                    setTimeout(() => {
+                        celebrationBanner.remove();
+                    }, 7500);
+
+                    // Enhanced confetti animation
+                    createConfetti();
+                } else {
+                    // Player made mistakes - use ENHANCED highlighting that records flagged placements
+                    const incorrectInfo = highlightOneIncorrectAnswer(); // This records the flagged placement
+                    const correctInfo = highlightOneCorrectAnswer(); 
+                    handleIncorrectGuess(incorrectInfo, correctInfo); 
+                }
+            });
+        }
+
+        // Create Reset button
+        if (!document.querySelector('button#resetButton')) {
+            const resetButton = document.createElement('button');
+            resetButton.id = 'resetButton';
+            resetButton.innerHTML = 'Reset';
+            resetButton.className = 'reset-button';
+
+            buttonContainer.appendChild(resetButton);
+
+            resetButton.addEventListener('click', () => {
+                // Clear any incorrect highlights
+                clearIncorrectHighlight();
+                clearCorrectHighlight();
+                clearDraggableSelection(); // Clear selection on reset
+
+               
+
+                // Reset cycling state
+                targetBoxCyclingState = {};
+
+                // Reset all draggable boxes and target boxes
+                document.querySelectorAll('.dragNumBox').forEach((draggableBox) => {
+                    draggableBox.style.visibility = 'visible';
+                });
+
+                const boxesClear = document.querySelectorAll('.drop-target');
+                boxesClear.forEach((clearBox) => {
+                    clearBox.innerHTML = '_';
+                });
+
+                // Update UI state
+                updatePulsingState();
+                addTargetBoxClickHandlers();
+            });
+        }
+
+        // Create Reveal button with confirmation
+        if (!document.querySelector('button#revealButton')) {
+            const revealButton = document.createElement('button');
+            revealButton.id = 'revealButton';
+            revealButton.innerHTML = 'Reveal';
+            revealButton.className = 'reveal-button';
+
+            buttonContainer.appendChild(revealButton);
+
+            revealButton.addEventListener('click', () => {
+                if (revealButton.innerHTML === 'Reveal') {
+                    // First click - change to confirmation state
+                    revealButton.innerHTML = 'Confirm Reveal';
+                    revealButton.style.backgroundColor = 'darkred';
+                    
+                    // Clear any existing timeout
+                    if (revealButtonTimeout) {
+                        clearTimeout(revealButtonTimeout);
+                    }
+                    
+                    // Set timeout to revert back after 5 seconds
+                    revealButtonTimeout = setTimeout(() => {
+                        revealButton.innerHTML = 'Reveal';
+                        revealButton.style.backgroundColor = 'darkblue';
+                        revealButtonTimeout = null;
+                    }, 5000);
+                } else {
+                    // Second click - actually reveal the answers
+                    if (revealButtonTimeout) {
+                        clearTimeout(revealButtonTimeout);
+                        revealButtonTimeout = null;
+                    }
+                    
+                    // Update statistics for revealing answers with enhanced tracking
+                    const stats = updateGameStats('revealed');
+                    
+                    clearIncorrectHighlight();
+                    clearCorrectHighlight();
+                    clearDraggableSelection(); // Clear selection on reveal
+                    
+                    // Clear flagged placements on reveal
+                    clearFlaggedIncorrectPlacements();
+                    
+                    // Reset cycling state
+                    targetBoxCyclingState = {};
+
+                    // Show all correct answers
+                    showCorrectAnswers();
+                    
+                    // Reset button appearance
+                    revealButton.innerHTML = 'Reveal';
+                    revealButton.style.backgroundColor = 'darkblue';
+
+                    // Update UI state and clear game progress
+                    updatePulsingState();
+                    addTargetBoxClickHandlers();
+                    localStorage.removeItem('storedNumberGuesses');
+                    
+                    // Show a modal with statistics
+                    const revealModal = document.createElement('div');
+                    revealModal.id = 'revealModalCard';
+                    revealModal.className = 'modal-card';
+
+                    const revealModalMessage = document.createElement('div');
+                    revealModalMessage.className = 'modal-message';
+                    revealModalMessage.innerHTML = `
+                        <h3 style="color: #d97706; margin-bottom: 15px;">📚 Answers Revealed</h3>
+                        <p style="margin-bottom: 15px;">All correct answers are now shown in the yellow boxes.</p>
+                        <div style="background: rgba(148, 163, 184, 0.1); padding: 12px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.2); margin: 15px 0;">
+                            <p style="margin: 0; font-weight: 600; color: #475569;">
+                                📈 ${formatStatsMessage(stats)}
+                            </p>
+                        </div>
+                        <p style="margin: 0;">Come back tomorrow for a new challenge!</p>
+                    `;
+                    revealModal.appendChild(revealModalMessage);
+
+                    const revealCloseButton = document.createElement('button');
+                    revealCloseButton.className = 'close-button';
+                    revealCloseButton.innerHTML = 'Close';
+                    
+                    revealCloseButton.addEventListener('click', () => {
+                        revealModal.remove();
+                    });
+                    revealModal.appendChild(revealCloseButton);
+
+                    document.body.appendChild(revealModal);
+                    
+                    // DISABLE ALL BUTTONS AFTER REVEALING
+                    disableGameButtons();
+                    showGameCompleteMessage();
+                    
+                    // Show sources button since answers were revealed
+                    showSourcesButton();
+                    
+                    // Disable draggable interactions
+                    document.querySelectorAll('.dragNumBox').forEach((draggableBox) => {
+                        draggableBox.setAttribute('draggable', false);
+                        draggableBox.style.cursor = 'not-allowed';
+                        draggableBox.style.opacity = '0.5';
+                    });
+
+                    document.querySelectorAll('.drop-target').forEach((dropTarget) => {
+                        dropTarget.style.cursor = 'default';
+                        dropTarget.removeEventListener('click', handleTargetBoxClick);
+                        dropTarget.removeEventListener('touchend', handleTargetBoxClick);
+                    });
+                }
+            });
+        }
+
+        // Create Sources button (initially hidden)
+        if (!document.querySelector('button#sourcesButton')) {
+            const sourcesButton = document.createElement('button');
+            sourcesButton.id = 'sourcesButton';
+            sourcesButton.innerHTML = 'Sources';
+            sourcesButton.className = 'reveal-button'; // Use same styling as reveal button
+            sourcesButton.style.display = 'none'; // Initially hidden
+
+            buttonContainer.appendChild(sourcesButton);
+
+            sourcesButton.addEventListener('click', () => {
+                showSourcesModal();
+            });
+        }
+
+        // ============================================================================
+        // SOURCES DISPLAY FUNCTIONS
+        // ============================================================================
+        
+        /**
+         * Shows the Sources button
+         */
+        function showSourcesButton() {
+            const sourcesButton = document.getElementById('sourcesButton');
+            if (sourcesButton) {
+                sourcesButton.style.display = 'block';
+            }
+        }
+
+       
+         function showSourcesModal() {
+            // Create sources modal
+            const sourcesModal = document.createElement('div');
+            sourcesModal.id = 'sourcesModal';
+            sourcesModal.className = 'modal-card';
+            sourcesModal.style.maxWidth = '90vw';
+            sourcesModal.style.width = 'min(500px, 90vw)';
+            sourcesModal.style.maxHeight = '80vh';
+            sourcesModal.style.overflowY = 'auto';
+
+            const sourcesMessage = document.createElement('div');
+            sourcesMessage.className = 'modal-message';
+            
+            // Build sources content
+            let sourcesContent = `<h3 style="color: #667eea; margin-bottom: 20px;">📚 Sources for Today's Quiz</h3>`;
+            sourcesContent += `<p style="margin-bottom: 20px; font-weight: 600;">Theme: ${todaysTheme}</p>`;
+            
+            if (todaysQuizData.sources && todaysQuizData.sources.length > 0) {
+                sourcesContent += `<div style="text-align: left; line-height: 1.6;">`;
+                todaysQuizData.sources.forEach((source, index) => {
+                    const questionText = todaysQuestions[index] || `Question ${index + 1}`;
+                    sourcesContent += `<p style="margin-bottom: 12px;"><strong>${questionText}</strong><br><a href="${source}" target="_blank" style="color: #667eea; text-decoration: underline;">${source}</a></p>`;
+                });
+                sourcesContent += `</div>`;
+                sourcesContent += `<p style="margin-top: 20px; font-size: 14px; color: #666;">Click any link to view the source in a new tab.</p>`;
+            } else {
+                sourcesContent += `<p>Sources for this quiz are being compiled. Check back later!</p>`;
+            }
+            
+            sourcesMessage.innerHTML = sourcesContent;
+            sourcesModal.appendChild(sourcesMessage);
+
+            // Add close button
+            const closeButton = document.createElement('button');
+            closeButton.className = 'close-button';
+            closeButton.innerHTML = 'Close';
+            
+            closeButton.addEventListener('click', () => {
+                sourcesModal.remove();
+            });
+            sourcesModal.appendChild(closeButton);
+
+            document.body.appendChild(sourcesModal);
+        }
+
+        // ============================================================================
+        // GAME LOGIC FUNCTIONS - UPDATED
+        // ============================================================================
+        
+       /**
+         * Handles incorrect guess submission and updates game state
+         * @param {Object|null} incorrectInfo - Information about highlighted incorrect answer
+         * @param {Object|null} correctInfo - Information about highlighted correct answer (NEW)
+         */
+        function handleIncorrectGuess(incorrectInfo, correctInfo) {
+            numberGuesses--;
+            updateGuessesLeftDisplay(); // Update guesses left display
+
+            // UPDATED: Use the new game over handler for numberGuesses === 0
+            if (numberGuesses === 0) {
+                handleGameOver();
+            } else if (numberGuesses === 2) {
+                // First incorrect guess - 2 guesses remaining
+                localStorage.setItem('storedNumberGuesses', numberGuesses);
+                localStorage.setItem('storedQuizDay', quizDay);
+
+                let correctCount = 0;
+                const dropTargets = document.querySelectorAll('.drop-target');
+                dropTargets.forEach((box, index) => {
+                    if (box.innerHTML.trim() === sequentialCardNums[index]) {
+                        correctCount++;
+                    }
+                });
+
+                const modal = document.createElement('div');
+                modal.id = 'modalCard';
+                modal.className = 'modal-card';
+
+                const modalMessage = document.createElement('p');
+                modalMessage.innerHTML = `
+                You have ${correctCount} numbers in the correct position.<br>
+                You have two guesses left.<br>
+                One incorrect answer is highlighted in red.<br>
+                ${correctInfo ? `One correct answer (${correctInfo.correctAnswer}) has been shown to help you! 💡` : ''}
+                `;
+                modalMessage.className = 'modal-message';
+                modal.appendChild(modalMessage);
+
+                const closeButton = document.createElement('button');
+                closeButton.innerHTML = 'Close';
+                closeButton.className = 'close-button';
+                
+                closeButton.addEventListener('click', () => {
+                    modal.remove();
+                });
+                modal.appendChild(closeButton);
+
+                document.body.appendChild(modal);
+                
+                // Mark first wrong guess
+                const wrongFirstGuess = document.getElementById('wrongFirstGuess');
+                wrongFirstGuess.className = "x-circle x-circle-red";
+
+            } else if (numberGuesses === 1) {
+                // Second incorrect guess - 1 guess remaining (final chance)
+                localStorage.setItem('storedNumberGuesses', numberGuesses);
+                localStorage.setItem('storedQuizDay', quizDay);
+                
+                let correctCount = 0;
+                const dropTargets = document.querySelectorAll('.drop-target');
+                dropTargets.forEach((box, index) => {
+                    if (box.innerHTML.trim() === sequentialCardNums[index]) {
+                        correctCount++;
+                    }
+                });
+
+                const modal = document.createElement('div');
+                modal.id = 'modalCard';
+                modal.className = 'modal-card';
+
+                const modalMessage = document.createElement('p');
+                modalMessage.innerHTML = `
+                You have ${correctCount} numbers in the correct position.<br>
+                You have one guess left.<br>
+                One incorrect answer is highlighted in red.<br>
+                ${correctInfo ? `One correct answer (${correctInfo.correctAnswer}) has been shown to help you! 💡` : ''}
+        `;
+                modalMessage.className = 'modal-message';
+                modal.appendChild(modalMessage);
+
+                const closeButton = document.createElement('button');
+                closeButton.innerHTML = 'Close';
+                closeButton.className = 'close-button';
+                closeButton.addEventListener('click', () => {
+                    modal.remove();
+                });
+                modal.appendChild(closeButton);
+
+                document.body.appendChild(modal);
+
+                // Mark second wrong guess
+                const wrongSecondGuess = document.getElementById('wrongSecondGuess');
+                wrongSecondGuess.className = "x-circle x-circle-red";
+            }
+        }
+
+        /**
+         * Enhanced game over handling when numberGuesses reaches 0 - NEW FUNCTION
+         */
+        function handleGameOver() {
+            // Mark third wrong guess
+            const wrongThirdGuess = document.getElementById('wrongThirdGuess');
+            if (wrongThirdGuess) {
+                wrongThirdGuess.className = "x-circle x-circle-red";
+            }
+            
+            // Clear highlights
+            clearCorrectHighlight();
+            clearIncorrectHighlight();
+
+            // Update statistics for game loss with enhanced tracking
+            const stats = updateGameStats('lost');
+
+            // Analyze player's answers
+            const dropTargets = document.querySelectorAll('.drop-target');
+            let correctCount = 0;
+            let incorrectCount = 0;
+            const answerAnalysis = [];
+
+            dropTargets.forEach((box, index) => {
+                const playerAnswer = box.innerHTML.trim();
+                const correctAnswer = sequentialCardNums[index];
+                const isCorrect = playerAnswer === correctAnswer;
+                
+                if (isCorrect) {
+                    correctCount++;
+                } else {
+                    incorrectCount++;
+                }
+                
+                answerAnalysis.push({
+                    box: box,
+                    index: index,
+                    playerAnswer: playerAnswer,
+                    correctAnswer: correctAnswer,
+                    isCorrect: isCorrect
+                });
+            });
+
+            // Apply visual indicators for correct/incorrect answers
+            answerAnalysis.forEach(answer => {
+                if (answer.isCorrect) {
+                    answer.box.classList.add('final-correct');
+                } else {
+                    answer.box.classList.add('final-incorrect');
+                }
+            });
+
+            // Update guesses display for completed state
+            updateGuessesLeftDisplay();
+            
+            // Remove pulsing from all boxes
+            updatePulsingState();
+
+            // Create enhanced modal with results summary
+            const modal = document.createElement('div');
+            modal.id = 'modalCard';
+            modal.className = 'modal-card final-results-modal';
+
+            // ADD DRAGGABLE FUNCTIONALITY
+            let modalOffsetX, modalOffsetY, isModalDragging = false;
+            modal.style.cursor = 'grab';
+
+            modal.addEventListener('mousedown', (event) => {
+                if (event.target.closest('button')) return;
+                
+                isModalDragging = true;
+                const rect = modal.getBoundingClientRect();
+                modalOffsetX = event.clientX - rect.left;
+                modalOffsetY = event.clientY - rect.top;
+                modal.style.cursor = 'grabbing';
+                event.preventDefault();
+            });
+
+            document.addEventListener('mousemove', (event) => {
+                if (isModalDragging) {
+                    modal.style.left = `${event.clientX - modalOffsetX}px`;
+                    modal.style.top = `${event.clientY - modalOffsetY}px`;
+                    modal.style.transform = 'none';
+                    modal.style.position = 'fixed';
+                }
+            });
+
+            document.addEventListener('mouseup', () => {
+                if (isModalDragging) {
+                    isModalDragging = false;
+                    modal.style.cursor = 'grab';
+                }
+            });
+
+            // Create modal content with performance analysis and enhanced stats
+            const modalMessage = document.createElement('div');
+            modalMessage.className = 'modal-message final-results-message';
+            
+            modalMessage.innerHTML = `
+                <h3>Game Over!</h3>
+                <div class="results-summary">
+                    <div class="result-item correct-results">
+                        <span class="result-icon">✅</span>
+                        <span class="result-text">Correct: ${correctCount}/7</span>
+                    </div>
+                    <div class="result-item incorrect-results">
+                        <span class="result-icon">❌</span>
+                        <span class="result-text">Incorrect: ${incorrectCount}/7</span>
+                    </div>
+                    <div class="result-item final-score">
+                        <span class="result-icon">📊</span>
+                        <span class="result-text">${formatStatsMessage(stats)}</span>
+                    </div>
+                </div>
+                <p>Green boxes show your correct answers, red boxes show incorrect ones.</p>
+                <p>Click "Show Correct Answers" to see all the right answers.</p>
+            `;
+            modal.appendChild(modalMessage);
+
+            // Button container
+            const buttonContainer = document.createElement('div');
+            buttonContainer.className = 'modal-button-container';
+
+            // Show correct answers button
+            const showAnswersButton = document.createElement('button');
+            showAnswersButton.innerHTML = 'Show Correct Answers';
+            showAnswersButton.className = 'modal-button show-answers-btn';
+            
+            showAnswersButton.addEventListener('click', () => {
+                // Clear previous indicators and show all correct answers
+                showCorrectAnswers();
+                
+                // Update modal message
+                modalMessage.innerHTML = `
+                    <h3>Correct Answers Revealed</h3>
+                    <div class="results-summary">
+                        <div class="result-item final-score">
+                            <span class="result-icon">📊</span>
+                            <span class="result-text">Final Score: ${correctCount}/7</span>
+                        </div>
+                        <div class="result-item final-score">
+                            <span class="result-icon">📈</span>
+                            <span class="result-text">${formatStatsMessage(stats)}</span>
+                        </div>
+                    </div>
+                    <p>All correct answers are now shown.</p>
+                    <p>Game complete! Come back tomorrow for a new quiz.</p>
+                `;
+                
+                // Replace button
+                showAnswersButton.innerHTML = 'Close';
+                showAnswersButton.className = 'modal-button close-btn';
+                showAnswersButton.onclick = () => {
+                    modal.remove();
+                    disableGameButtons();
+                    showGameCompleteMessage();
+                    showSourcesButton();
+                };
+            });
+
+            buttonContainer.appendChild(showAnswersButton);
+
+            // Close button (alternative option)
+            const closeButton = document.createElement('button');
+            closeButton.innerHTML = 'Close';
+            closeButton.className = 'modal-button close-btn secondary';
+            
+            closeButton.addEventListener('click', () => {
+                modal.remove();
+                // Show correct answers when modal is closed
+                showCorrectAnswers();
+                disableGameButtons();
+                showGameCompleteMessage();
+                showSourcesButton();
+            });
+
+            buttonContainer.appendChild(closeButton);
+            modal.appendChild(buttonContainer);
+            document.body.appendChild(modal);
+
+            // Clean up game state
+            localStorage.removeItem('storedNumberGuesses');
+            targetBoxCyclingState = {};
+            updatePulsingState();
+            addTargetBoxClickHandlers();
+
+            // Disable further interactions
+            document.querySelectorAll('.dragNumBox').forEach((draggableBox) => {
+                draggableBox.setAttribute('draggable', false);
+                draggableBox.style.cursor = 'not-allowed';
+                draggableBox.style.opacity = '0.5';
+            });
+
+            document.querySelectorAll('.drop-target').forEach((dropTarget) => {
+                dropTarget.removeEventListener('dragover', () => {});
+                dropTarget.removeEventListener('drop', () => {});
+                dropTarget.style.cursor = 'default';
+            });
+        }
+
+        // ============================================================================
+        // BUTTON DISABLE FUNCTIONALITY
+        // ============================================================================
+
+        /**
+         * Disables all game control buttons and shows appropriate messaging
+         */
+        function disableGameButtons() {
+            const submitButton = document.getElementById('submitButton');
+            const resetButton = document.getElementById('resetButton');
+            const revealButton = document.getElementById('revealButton');
+            const sourcesButton = document.getElementById('sourcesButton');
+            
+            // Disable Submit button
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.style.opacity = '0.5';
+                submitButton.style.cursor = 'not-allowed';
+                submitButton.style.background = '#9ca3af';
+                submitButton.innerHTML = 'Game Complete';
+                submitButton.title = 'Game completed for today. Come back tomorrow for a new quiz!';
+                
+                // Remove existing event listeners by cloning the element
+                const newSubmitButton = submitButton.cloneNode(true);
+                submitButton.parentNode.replaceChild(newSubmitButton, submitButton);
+            }
+            
+            // Disable Reset button
+            if (resetButton) {
+                resetButton.disabled = true;
+                resetButton.style.opacity = '0.5';
+                resetButton.style.cursor = 'not-allowed';
+                resetButton.style.background = '#9ca3af';
+                resetButton.innerHTML = 'Disabled';
+                resetButton.title = 'Reset disabled until tomorrow\'s quiz';
+                
+                // Remove existing event listeners by cloning the element
+                const newResetButton = resetButton.cloneNode(true);
+                resetButton.parentNode.replaceChild(newResetButton, resetButton);
+            }
+            
+            // Disable Reveal button
+            if (revealButton) {
+                revealButton.disabled = true;
+                revealButton.style.opacity = '0.5';
+                revealButton.style.cursor = 'not-allowed';
+                revealButton.style.background = '#9ca3af';
+                revealButton.innerHTML = 'Answers Shown';
+                revealButton.title = 'Answers already revealed';
+                
+                // Remove existing event listeners by cloning the element
+                const newRevealButton = revealButton.cloneNode(true);
+                revealButton.parentNode.replaceChild(newRevealButton, revealButton);
+            }
+            
+            // Keep Sources button enabled (don't disable it)
+            // The sources button should remain functional after game completion
+            
+            // Store the game completion state
+            localStorage.setItem('gameCompleted', 'true');
+            localStorage.setItem('gameCompletedDay', quizDay.toString());
+        }
+
+        /**
+         * Enhanced function to check and restore game state - UPDATED VERSION
+         */
+        function checkAndRestoreGameState() {
+            const gameCompleted = localStorage.getItem('gameCompleted');
+            const gameCompletedDay = parseInt(localStorage.getItem('gameCompletedDay'), 10);
+            
+            // If game was completed and it's the same day, restore completed state
+            if (gameCompleted === 'true' && gameCompletedDay === quizDay) {
+                // Wait for buttons and UI to be created
+                setTimeout(() => {
+                    // Show correct answers in highlighted boxes
+                    showCorrectAnswers();
+                    
+                    // Disable all game interactions
+                    disableGameButtons();
+                    showSourcesButton();
+                    
+                    // Disable draggable interactions
+                    document.querySelectorAll('.dragNumBox').forEach((draggableBox) => {
+                        draggableBox.setAttribute('draggable', false);
+                        draggableBox.style.cursor = 'not-allowed';
+                        draggableBox.style.opacity = '0.5';
+                    });
+
+                    document.querySelectorAll('.drop-target').forEach((dropTarget) => {
+                        dropTarget.style.cursor = 'default';
+                        dropTarget.removeEventListener('click', handleTargetBoxClick);
+                        dropTarget.removeEventListener('touchend', handleTargetBoxClick);
+                    });
+                    
+                    // Show completion message
+                    showGameCompleteMessage();
+                    
+                    // Update UI state (this will now use the updated functions)
+                    updatePulsingState();
+                    updateGuessesLeftDisplay();
+                    
+                    // Hide selection status for completed game
+                    document.body.classList.add('game-complete');
+                    
+                }, 500);
+            }
+        }
+
+        /**
+         * Shows a message indicating the game is complete for today
+         */
+        function showGameCompleteMessage() {
+            // Check if message already exists
+            if (document.querySelector('.game-complete-message')) {
+                return;
+            }
+            
+            const messageContainer = document.createElement('div');
+            messageContainer.className = 'game-complete-message';
+            messageContainer.innerHTML = `
+                <div class="complete-message-content">
+                    <h3>🎉 Quiz Complete!</h3>
+                    <p>You've finished today's puzzle. Come back tomorrow for a new challenge!</p>
+                </div>
+            `;
+            
+            // Insert after the theme container
+            const existingThemeContainer = document.querySelector('.theme-container');
+            if (existingThemeContainer) {
+                existingThemeContainer.parentNode.insertBefore(messageContainer, existingThemeContainer.nextSibling);
+            }
+        }
+
+        /**
+         * Clears game completion state for new quiz day
+         */
+        function clearGameCompletionState() {
+            localStorage.removeItem('gameCompleted');
+            localStorage.removeItem('gameCompletedDay');
+        }
+
+        // ============================================================================
+        // TOUCH INTERACTION SETUP
+        // ============================================================================
+
+        // Create selection status element
+        const selectionStatus = document.createElement('div');
+        selectionStatus.id = 'selectionStatus';
+        selectionStatus.className = 'selection-status hidden';
+        selectionStatus.textContent = 'Tap a number to select it';
+
+        // Insert after theme container (using querySelector to get existing element)
+        const existingThemeContainer = document.querySelector('.theme-container');
+        if (existingThemeContainer) {
+            existingThemeContainer.parentNode.insertBefore(selectionStatus, existingThemeContainer.nextSibling);
+        }
+
+        // Add click handlers to draggable boxes
+        document.querySelectorAll('.dragNumBox').forEach((draggableBox, index) => {
+            // Add selection click handler alongside existing drag handlers
+            draggableBox.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                handleDraggableSelection(draggableBox, index);
+            });
+            
+            // Also handle touch events
+            draggableBox.addEventListener('touchend', (event) => {
+                // Only handle if not dragging
+                if (!event.defaultPrevented) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    handleDraggableSelection(draggableBox, index);
+                }
+            });
+        });
+
+        // Add document click listener to clear selection
+        document.addEventListener('click', handleDocumentClick);
+        document.addEventListener('touchend', handleDocumentClick);
+
+    </script>
+</body>
+</html>
